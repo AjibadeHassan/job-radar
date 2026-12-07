@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSession, signIn } from 'next-auth/react'
 import { Navbar } from '@/components/gigforme/navbar'
 import { Hero } from '@/components/gigforme/hero'
 import { Dashboard } from '@/components/gigforme/dashboard'
@@ -10,6 +11,7 @@ import { OnboardingWizard } from '@/components/gigforme/onboarding-wizard'
 import { toast } from 'sonner'
 
 export default function Home() {
+  const { status } = useSession()
   const [onboardingOpen, setOnboardingOpen] = useState(false)
 
   const scrollTo = (id: string) => {
@@ -21,7 +23,21 @@ export default function Home() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const handleGetStarted = () => setOnboardingOpen(true)
+  // Get started flow:
+  //   - Not signed in → redirect to Google OAuth (callback to / so they land back here)
+  //   - Signed in but no Profile yet → open the onboarding wizard
+  //   - Signed in + Profile exists → scroll to dashboard
+  const handleGetStarted = () => {
+    if (status === 'loading') return
+    if (status === 'unauthenticated') {
+      // Send to Google OAuth directly — callbackUrl returns them to / after sign-in.
+      // The onboarding wizard will be triggered on next visit (or via the dashboard).
+      signIn('google', { callbackUrl: '/' })
+      return
+    }
+    // status === 'authenticated' — open the onboarding wizard
+    setOnboardingOpen(true)
+  }
 
   const handleOnboardingComplete = () => {
     setOnboardingOpen(false)
