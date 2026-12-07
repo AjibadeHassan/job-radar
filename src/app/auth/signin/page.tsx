@@ -30,15 +30,13 @@ function SignInFallback() {
 function SignInContent() {
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get('callbackUrl') || '/'
-  const error = searchParams.get('error')
+  const hasError = searchParams.has('error')
   const [loading, setLoading] = useState(false)
 
   const handleGoogleSignIn = async () => {
     setLoading(true)
     await signIn('google', { callbackUrl })
   }
-
-  const errorMessage = error ? getErrorMessage(error) : null
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -57,12 +55,12 @@ function SignInContent() {
             <CardDescription>Continue with your Google account to start matching</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {errorMessage && (
+            {hasError && (
               <div className="rounded-md border border-rose-500/30 bg-rose-500/5 p-3 text-sm flex items-start gap-2">
                 <AlertCircle className="h-4 w-4 text-rose-500 mt-0.5 flex-shrink-0" />
                 <div className="space-y-1">
-                  <p className="font-medium text-rose-700 dark:text-rose-400">Sign-in failed</p>
-                  <p className="text-xs text-muted-foreground">{errorMessage}</p>
+                  <p className="font-medium text-rose-700 dark:text-rose-400">Something went wrong</p>
+                  <p className="text-xs text-muted-foreground">Please try again. If the problem persists, contact support.</p>
                 </div>
               </div>
             )}
@@ -113,18 +111,4 @@ function SignInContent() {
       </div>
     </div>
   )
-}
-
-function getErrorMessage(error: string): string {
-  const messages: Record<string, string> = {
-    OAuthSignin: 'Could not start Google OAuth flow. Check that GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set on Vercel.',
-    OAuthCallback: 'Google rejected the OAuth callback. Most common cause: redirect URI not configured in Google Cloud Console. Add https://gigforme.vercel.app/api/auth/callback/google to Authorized redirect URIs.',
-    OAuthCreateAccount: 'Could not create your GigForMe account from Google data. Try again, or contact support.',
-    EmailCreateAccount: 'Could not create account from email.',
-    Callback: 'OAuth callback failed. Check that the redirect URI in Google Cloud Console exactly matches https://gigforme.vercel.app/api/auth/callback/google (no trailing slash).',
-    AccessDenied: 'You denied access during Google sign-in, or your email is not on the OAuth consent screen test users list.',
-    Configuration: 'Server configuration error. AUTH_SECRET is missing or invalid on Vercel.',
-    Default: 'Unknown sign-in error. Try again, or contact support if it persists.',
-  }
-  return messages[error] || messages.Default
 }
