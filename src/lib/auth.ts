@@ -31,27 +31,16 @@ export const authOptions: NextAuthOptions = {
       }
       return session
     },
-    async signIn({ user, account }) {
-      // On first sign-in, the PrismaAdapter creates a User record.
-      // We also create a default UserPreferences row here so the
-      // onboarding wizard has something to update.
-      if (account?.provider === 'google' && user.id) {
-        const existing = await db.userPreferences.findUnique({
-          where: { userId: user.id },
-        })
-        if (!existing) {
-          await db.userPreferences.create({
-            data: { userId: user.id },
-          })
-        }
-      }
-      return true
-    },
+    // NOTE: We intentionally do NOT create UserPreferences in the signIn
+    // callback. The PrismaAdapter creates the User row inside a transaction,
+    // and our signIn callback runs before that transaction commits — so the
+    // foreign key constraint on UserPreferences.userId fails.
+    //
+    // Instead, UserPreferences is created lazily via getOrCreateUserPreferences()
+    // (see src/lib/user.ts) the first time the user visits the dashboard or
+    // onboarding wizard. This is more robust and avoids the FK violation.
   },
   pages: {
-    // No custom sign-in page — we use a button in the navbar that
-    // redirects to /api/auth/signin. After sign-in, redirect to /onboarding
-    // if profile is incomplete, else /dashboard.
     signIn: '/auth/signin',
   },
   secret: process.env.AUTH_SECRET,
