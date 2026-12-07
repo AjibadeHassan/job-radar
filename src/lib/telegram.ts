@@ -117,7 +117,7 @@ function escapeHtml(s: string): string {
  * → our webhook matches TOKEN to a TelegramLink record → stores chatId.
  */
 export function deepLinkUrl(deepLinkToken: string, botUsername?: string): string {
-  const username = botUsername ?? process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? 'GigForMeBot'
+  const username = botUsername ?? process.env.TELEGRAM_BOT_USERNAME ?? 'GigForMeBot'
   return `https://t.me/${username}?start=${deepLinkToken}`
 }
 
