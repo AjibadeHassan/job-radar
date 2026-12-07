@@ -9,11 +9,11 @@ export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const token = process.env.TELEGRAM_BOT_TOKEN
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL
+  const appUrl = process.env.APP_URL
 
   if (!token || !appUrl) {
     return NextResponse.json(
-      { error: 'TELEGRAM_BOT_TOKEN or NEXT_PUBLIC_APP_URL not set' },
+      { error: 'TELEGRAM_BOT_TOKEN or APP_URL not set' },
       { status: 500 }
     )
   }
