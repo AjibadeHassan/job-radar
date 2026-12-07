@@ -274,7 +274,7 @@ async function matchForProfile(
           redFlags: m.redFlags,
           url: job.url,
           applyUrl: job.applyUrl,
-        }, process.env.NEXT_PUBLIC_APP_URL ?? 'https://gigforme.vercel.app')
+        }, process.env.APP_URL ?? 'https://gigforme.vercel.app')
         msg.chatId = profile.user.telegram.chatId
         const sent = await sendMessage(msg)
         await db.notificationLog.create({
