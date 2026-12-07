@@ -8,12 +8,12 @@ import { db } from '@/lib/db'
 import { embedBatch, embedText, matchJobs } from '@/lib/gemini'
 import { sendMessage, formatJobMessage } from '@/lib/telegram'
 import { Industry, WorkMode } from '@prisma/client'
-import type { RawJob, ScraperResult } from './scrapers/_shared'
-import { scrapeJobberman } from './scrapers/jobberman'
-import { scrapeMyJobMag } from './scrapers/myjobmag'
-import { scrapeAdzuna } from './scrapers/adzuna'
-import { scrapeJooble } from './scrapers/jooble'
-import { scrapeUsajobs } from './scrapers/usajobs'
+import type { RawJob, ScraperResult } from './_shared'
+import { scrapeJobberman } from './jobberman'
+import { scrapeMyJobMag } from './myjobmag'
+import { scrapeAdzuna } from './adzuna'
+import { scrapeJooble } from './jooble'
+import { scrapeUsajobs } from './usajobs'
 
 interface ScanResult {
   scanId: string
